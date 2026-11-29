@@ -160,6 +160,9 @@ a.cc:hover{border-color:var(--acc);transform:translateX(4px);box-shadow:0 14px 3
 .vids .vid{margin:0}
 .vids .vid video{aspect-ratio:16/9;object-fit:contain}
 .vid-tall{max-width:380px;margin-left:auto;margin-right:auto}
+.vids.vids-tall{grid-template-columns:repeat(3,1fr);max-width:1000px;margin:-30px auto 60px}
+.vids-tall .vid video{aspect-ratio:9/16;object-fit:contain;max-height:none}
+@media(max-width:900px){.vids.vids-tall{grid-template-columns:1fr;max-width:420px}}
 </style>
 </head>
 <body>
@@ -361,8 +364,11 @@ a.cc:hover{border-color:var(--acc);transform:translateX(4px);box-shadow:0 14px 3
     <figure class="rv w2" style="--p:50% 85%" tabindex="0" role="button" aria-label="View photo: Cột mốc Km0 Hà Giang về đêm"><img loading="lazy" src="images/ha-giang-2026-29-cot-moc-km0-dem.jpg" alt="Cột mốc Km0 Hà Giang về đêm"><figcaption>Cột mốc Km0 Hà Giang về đêm</figcaption></figure>
     <figure class="rv w2" style="--p:50% 50%" tabindex="0" role="button" aria-label="View photo: Cả nhóm bên cột mốc Km0 Hà Giang"><img loading="lazy" src="images/ha-giang-2026-30-nhom-km0.jpg" alt="Cả nhóm bên cột mốc Km0 Hà Giang"><figcaption>Cả nhóm bên cột mốc Km0 Hà Giang</figcaption></figure>
     <figure class="rv h2" tabindex="0" role="button" aria-label="View photo: Trước ngôi nhà quay phim “Chuyện của Pao”"><img loading="lazy" src="images/ha-giang-2026-31-nha-chuyen-cua-pao.jpg" alt="Trước ngôi nhà quay phim “Chuyện của Pao”"><figcaption>Trước ngôi nhà quay phim “Chuyện của Pao”</figcaption></figure>
+    <figure class="rv w2 h2" style="--p:50% 40%" tabindex="0" role="button" aria-label="View photo: Phố cổ Đồng Văn dưới chân núi đá"><img loading="lazy" src="images/ha-giang-2026-35-pho-co-dong-van-toan-canh.jpg" alt="Phố cổ Đồng Văn dưới chân núi đá"><figcaption>Phố cổ Đồng Văn dưới chân núi đá</figcaption></figure>
+    <figure class="rv h2" style="--p:55% 50%" tabindex="0" role="button" aria-label="View photo: Sân ngôi nhà cổ giữa phố cổ Đồng Văn"><img loading="lazy" src="images/ha-giang-2026-36-san-nha-co.jpg" alt="Sân ngôi nhà cổ giữa phố cổ Đồng Văn"><figcaption>Sân ngôi nhà cổ giữa phố cổ Đồng Văn</figcaption></figure>
+    <figure class="rv h2" tabindex="0" role="button" aria-label="View photo: Cột cờ Lũng Cú về đêm"><img loading="lazy" src="images/ha-giang-2026-37-cot-co-lung-cu-dem.jpg" alt="Cột cờ Lũng Cú về đêm"><figcaption>Cột cờ Lũng Cú về đêm</figcaption></figure>
   </div>
-  <div class="vid vid-tall rv"><video controls preload="metadata" playsinline poster="images/ha-giang-2026-video-poster.jpg"><source src="videos/ha-giang-2026.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ video.</video><p class="mono">▶ Trên cung đường Hà Giang</p></div>
+  <div class="vids vids-tall"><div class="vid rv"><video controls preload="metadata" playsinline poster="images/ha-giang-2026-video-poster.jpg"><source src="videos/ha-giang-2026.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ video.</video><p class="mono">▶ Trên cung đường Hà Giang</p></div><div class="vid rv"><video controls preload="metadata" playsinline poster="images/ha-giang-2026-video-2-poster.jpg"><source src="videos/ha-giang-2026-2.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ video.</video><p class="mono">▶ Vách đá và lá cờ trên đỉnh núi</p></div><div class="vid rv"><video controls preload="metadata" playsinline poster="images/ha-giang-2026-video-3-poster.jpg"><source src="videos/ha-giang-2026-3.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ video.</video><p class="mono">▶ Các em nhỏ thổi sáo trên mỏm đá bên đường</p></div></div>
 </div></section>
 
 <section id="contact"><div class="wrap ct">
