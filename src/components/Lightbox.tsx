@@ -1,13 +1,15 @@
-import { ChevronLeft, ChevronRight, Minus, Plus, RotateCcw, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Eye, Minus, Plus, RotateCcw, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
   GlassButtonGroupText,
+  GlassCounter,
 } from '@/components/liquid-glass'
 import type { GalleryPhoto } from '@/data/gallery'
+import { mediaViewKey, recordMediaView, useMediaViewCount } from '@/lib/views'
 
 type LightboxProps = {
   photos: GalleryPhoto[]
@@ -19,6 +21,16 @@ type LightboxProps = {
 export function Lightbox({ photos, index, onClose, onChangeIndex }: LightboxProps) {
   const isOpen = index !== null && photos.length > 0
   const currentPhoto = isOpen ? photos[index] : null
+  const currentViewKey = useMemo(
+    () => (currentPhoto ? mediaViewKey('img', currentPhoto.src) : null),
+    [currentPhoto],
+  )
+  const photoViews = useMediaViewCount(currentViewKey)
+
+  useEffect(() => {
+    if (!isOpen || !currentViewKey) return
+    void recordMediaView(currentViewKey)
+  }, [isOpen, currentViewKey])
 
   const imgRef = useRef<HTMLImageElement>(null)
   const stateRef = useRef({
@@ -209,14 +221,28 @@ export function Lightbox({ photos, index, onClose, onChangeIndex }: LightboxProp
         />
       </div>
 
-      {/* Top counter + Close button */}
+      {/* Top counter + live view count + Close button */}
       <div
-        className="pointer-events-none absolute right-5 left-5 flex items-center justify-between"
+        className="pointer-events-none absolute right-5 left-5 flex items-center justify-between gap-2"
         style={{ top: 'calc(16px + env(safe-area-inset-top, 0px))' }}
       >
-        <span className="font-mono-code rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-xs backdrop-blur-md">
-          {index + 1} / {photos.length}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono-code rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-xs backdrop-blur-md">
+            {index + 1} / {photos.length}
+          </span>
+          <span
+            title="Lượt xem bức ảnh này"
+            className="font-mono-code inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-xs backdrop-blur-md"
+          >
+            <Eye className="size-3.5 text-sky-400" />
+            {photoViews === null ? (
+              <span>…</span>
+            ) : (
+              <GlassCounter value={photoViews} className="leading-none" />
+            )}
+            <span className="text-slate-300/80">lượt xem</span>
+          </span>
+        </div>
         <div className="pointer-events-auto">
           <GlassButton
             size="md"

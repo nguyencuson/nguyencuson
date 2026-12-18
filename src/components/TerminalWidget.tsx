@@ -7,6 +7,7 @@ import {
   GlassPopoverTrigger,
 } from '@/components/liquid-glass/glass-popover'
 import { CONTACT_INFO } from '@/data/portfolio'
+import { formatViews, type SiteViewsState } from '@/lib/views'
 
 type TerminalEntry = {
   id: number
@@ -18,9 +19,10 @@ type TerminalWidgetProps = {
   theme: 'dark' | 'light'
   onToggleTheme: (next: 'dark' | 'light') => void
   onDownloadCV: () => Promise<void>
+  siteViews: SiteViewsState
 }
 
-export function TerminalWidget({ theme, onToggleTheme, onDownloadCV }: TerminalWidgetProps) {
+export function TerminalWidget({ theme, onToggleTheme, onDownloadCV, siteViews }: TerminalWidgetProps) {
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
   const [entries, setEntries] = useState<TerminalEntry[]>([])
@@ -38,13 +40,15 @@ export function TerminalWidget({ theme, onToggleTheme, onDownloadCV }: TerminalW
 
     let out = ''
     if (cmd === 'help') {
-      out = 'commands: about, stack, projects, contact, theme, cv, clear'
+      out = 'commands: about, stack, projects, stats, contact, theme, cv, clear'
     } else if (cmd === 'about') {
       out = 'IT Staff at Mektec Vietnam. B.Sc. Software Engineering (UTEHY, GPA 3.3/4).'
     } else if (cmd === 'stack') {
       out = 'C# · ASP.NET Core / MVC · Angular · PHP / Laravel · SQL Server · MySQL'
     } else if (cmd === 'projects') {
       out = 'Bookstore (Laravel), Hono, Hung Yen Aptech, FreshFood, Hanoi Food, Cò Con Vượt Tre'
+    } else if (cmd === 'stats' || cmd === 'views') {
+      out = `Today (${siteViews.dateKey}): ${formatViews(siteViews.today)} views · Total: ${formatViews(siteViews.total)} views`
     } else if (cmd === 'contact') {
       out = `${CONTACT_INFO.email} · ${CONTACT_INFO.phoneDisplay}`
     } else if (cmd === 'theme') {

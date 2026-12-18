@@ -12,12 +12,15 @@ import { GlassButton, GlassStyles } from '@/components/liquid-glass'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
 import { Navbar } from '@/components/Navbar'
 import { ProjectsSection } from '@/components/ProjectsSection'
+import { SiteViewsBar } from '@/components/SiteViewsBar'
 import { StackSection } from '@/components/StackSection'
 import { TerminalWidget } from '@/components/TerminalWidget'
 import type { GalleryPhoto } from '@/data/gallery'
 import { NAV_ITEMS, type SectionId } from '@/data/portfolio'
+import { useSiteViews } from '@/lib/views'
 
 export default function App() {
+  const siteViews = useSiteViews()
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark'
     return window.localStorage.getItem('ncs-theme') === 'light' ? 'light' : 'dark'
@@ -119,7 +122,7 @@ export default function App() {
 
       {/* Main Content */}
       <main className="relative z-10">
-        <Hero onDownloadCV={handleDownloadCV} theme={theme} />
+        <Hero onDownloadCV={handleDownloadCV} theme={theme} siteViews={siteViews} />
         <AboutSection theme={theme} />
         <ExperienceSection theme={theme} />
         <StackSection theme={theme} />
@@ -134,6 +137,7 @@ export default function App() {
 
       <footer className="relative z-10 py-10 text-center text-xs text-[var(--mut)]">
         <div className="mx-auto max-w-[1180px] px-6">
+          <SiteViewsBar views={siteViews} theme={theme} variant="footer" />
           © 2026 Nguyễn Cư Sơn · Crafted with Liquid Glass UI
         </div>
       </footer>
@@ -151,6 +155,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={setTheme}
         onDownloadCV={handleDownloadCV}
+        siteViews={siteViews}
       />
 
       {/* Back to top Liquid Glass button */}

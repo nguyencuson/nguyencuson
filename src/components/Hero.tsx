@@ -1,14 +1,17 @@
 import { ArrowUpRight, Download, Mail } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { GlassActionButton, GlassBadge, GlassButton, GlassCard } from '@/components/liquid-glass'
+import { SiteViewsBar } from '@/components/SiteViewsBar'
 import { CONTACT_INFO, TYPING_ROLES } from '@/data/portfolio'
+import type { SiteViewsState } from '@/lib/views'
 
 type HeroProps = {
   onDownloadCV: () => Promise<void>
   theme: 'dark' | 'light'
+  siteViews: SiteViewsState
 }
 
-export function Hero({ onDownloadCV, theme }: HeroProps) {
+export function Hero({ onDownloadCV, theme, siteViews }: HeroProps) {
   const [typed, setTyped] = useState('')
   const photoRef = useRef<HTMLDivElement>(null)
 
@@ -133,10 +136,13 @@ export function Hero({ onDownloadCV, theme }: HeroProps) {
             </GlassActionButton>
           </div>
 
+          {/* Live Liquid Glass Visitor Stats (Today + Total) */}
+          <SiteViewsBar views={siteViews} theme={theme} variant="hero" />
+
           {/* Social links */}
           <div
-            className="font-mono-code rv mt-9 flex items-center gap-4 text-xs tracking-[0.14em] text-[var(--mut)]"
-            style={{ '--d': '.58s' } as React.CSSProperties}
+            className="font-mono-code rv mt-7 flex items-center gap-4 text-xs tracking-[0.14em] text-[var(--mut)]"
+            style={{ '--d': '.6s' } as React.CSSProperties}
           >
             <span>ELSEWHERE</span>
             <span className="h-px w-10 bg-[var(--line)]" />

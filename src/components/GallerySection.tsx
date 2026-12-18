@@ -1,6 +1,14 @@
-import { useMemo, useState } from 'react'
-import { GlassCard, GlassTabs } from '@/components/liquid-glass'
-import { GALLERY_ALBUMS, type GalleryPhoto } from '@/data/gallery'
+import { Eye } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { GlassCard, GlassCounter, GlassTabs } from '@/components/liquid-glass'
+import { GALLERY_ALBUMS, type GalleryPhoto, type GalleryVideo } from '@/data/gallery'
+import {
+  formatViews,
+  mediaViewKey,
+  prefetchMediaView,
+  recordMediaView,
+  useMediaViewCount,
+} from '@/lib/views'
 
 type GallerySectionProps = {
   theme: 'dark' | 'light'
@@ -8,6 +16,159 @@ type GallerySectionProps = {
 }
 
 type AlbumFilter = 'all' | string
+
+function PhotoTile({
+  photo,
+  onClick,
+}: {
+  photo: GalleryPhoto
+  onClick: () => void
+}) {
+  const figRef = useRef<HTMLElement>(null)
+  const key = useMemo(() => mediaViewKey('img', photo.src), [photo.src])
+  const views = useMediaViewCount(key)
+
+  useEffect(() => {
+    const el = figRef.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void prefetchMediaView(key)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '140px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [key])
+
+  const cls = [
+    'group relative cursor-zoom-in overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--card)] transition-colors hover:border-[var(--acc)]',
+    photo.wide ? 'w2' : '',
+    photo.tall ? 'h2' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <figure
+      ref={figRef}
+      tabIndex={0}
+      role="button"
+      aria-label={`View photo: ${photo.alt}`}
+      className={cls}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+    >
+      <img
+        loading="lazy"
+        src={photo.src}
+        alt={photo.alt}
+        style={photo.pos ? { objectPosition: photo.pos } : { objectPosition: '50% 30%' }}
+        className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+      />
+
+      {/* Per-photo frosted glass view badge */}
+      <span
+        aria-label={`${views ?? 0} lượt xem`}
+        title="Lượt xem ảnh"
+        className="font-mono-code pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white/95 shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:scale-105"
+      >
+        <Eye className="size-3 text-sky-300" />
+        <span>{views === null ? '…' : formatViews(views)}</span>
+      </span>
+
+      <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pt-8 pb-3 text-xs text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+        {photo.alt}
+      </figcaption>
+    </figure>
+  )
+}
+
+function VideoTile({
+  video,
+  theme,
+  single,
+}: {
+  video: GalleryVideo
+  theme: 'dark' | 'light'
+  single?: boolean
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const key = useMemo(() => mediaViewKey('vid', video.src), [video.src])
+  const views = useMediaViewCount(key)
+
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void prefetchMediaView(key)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '180px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [key])
+
+  const handlePlay = () => {
+    void recordMediaView(key)
+  }
+
+  return (
+    <div ref={wrapRef}>
+      <GlassCard
+        tint={theme === 'dark' ? 0.56 : 0.78}
+        blur={5}
+        className="overflow-hidden rounded-[22px] p-2.5"
+      >
+        <video
+          controls
+          preload="metadata"
+          playsInline
+          poster={video.poster}
+          onPlay={handlePlay}
+          className={
+            single
+              ? 'block max-h-[76vh] w-full rounded-[15px] bg-black'
+              : `block w-full rounded-[15px] bg-black object-contain ${
+                  video.tall ? 'aspect-[9/16]' : 'aspect-video'
+                }`
+          }
+        >
+          <source src={video.src} type="video/mp4" />
+          Trình duyệt của bạn không hỗ trợ video.
+        </video>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pt-3 pb-1">
+          <p className="font-mono-code text-xs text-[var(--mut)]">{video.label}</p>
+          <span
+            title="Lượt xem video"
+            className="font-mono-code inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-black/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-[var(--tx)] dark:bg-white/[0.06]"
+          >
+            <Eye className="size-3 text-[var(--acc)]" />
+            {views === null ? (
+              <span>…</span>
+            ) : (
+              <GlassCounter value={views} className="leading-none" />
+            )}
+            <span className="text-[var(--mut)]">lượt xem</span>
+          </span>
+        </div>
+      </GlassCard>
+    </div>
+  )
+}
 
 export function GallerySection({ theme, onOpenPhoto }: GallerySectionProps) {
   const [selectedAlbum, setSelectedAlbum] = useState<AlbumFilter>('all')
@@ -94,65 +255,19 @@ export function GallerySection({ theme, onOpenPhoto }: GallerySectionProps) {
                 <div className="gallery-grid mb-8">
                   {album.photos.map((photo, idx) => {
                     const globalIdx = albumStartIdx + idx
-                    const cls = [
-                      'group relative cursor-zoom-in overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--card)] transition-colors hover:border-[var(--acc)]',
-                      photo.wide ? 'w2' : '',
-                      photo.tall ? 'h2' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')
-
                     return (
-                      <figure
+                      <PhotoTile
                         key={photo.src + idx}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`View photo: ${photo.alt}`}
-                        className={cls}
+                        photo={photo}
                         onClick={() => onOpenPhoto(flatPhotos, globalIdx)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            onOpenPhoto(flatPhotos, globalIdx)
-                          }
-                        }}
-                      >
-                        <img
-                          loading="lazy"
-                          src={photo.src}
-                          alt={photo.alt}
-                          style={photo.pos ? { objectPosition: photo.pos } : { objectPosition: '50% 30%' }}
-                          className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                        />
-                        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pt-8 pb-3 text-xs text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-                          {photo.alt}
-                        </figcaption>
-                      </figure>
+                      />
                     )
                   })}
                 </div>
 
                 {/* Videos */}
                 {album.videos.length === 1 && (
-                  <GlassCard
-                    tint={theme === 'dark' ? 0.56 : 0.78}
-                    blur={5}
-                    className="overflow-hidden rounded-[22px] p-2.5"
-                  >
-                    <video
-                      controls
-                      preload="metadata"
-                      playsInline
-                      poster={album.videos[0].poster}
-                      className="block max-h-[76vh] w-full rounded-[15px] bg-black"
-                    >
-                      <source src={album.videos[0].src} type="video/mp4" />
-                      Trình duyệt của bạn không hỗ trợ video.
-                    </video>
-                    <p className="font-mono-code px-3 pt-3 pb-1 text-xs text-[var(--mut)]">
-                      {album.videos[0].label}
-                    </p>
-                  </GlassCard>
+                  <VideoTile video={album.videos[0]} theme={theme} single />
                 )}
 
                 {album.videos.length > 1 && (
@@ -164,28 +279,7 @@ export function GallerySection({ theme, onOpenPhoto }: GallerySectionProps) {
                     }
                   >
                     {album.videos.map((vid) => (
-                      <GlassCard
-                        key={vid.src}
-                        tint={theme === 'dark' ? 0.56 : 0.78}
-                        blur={5}
-                        className="overflow-hidden rounded-[22px] p-2.5"
-                      >
-                        <video
-                          controls
-                          preload="metadata"
-                          playsInline
-                          poster={vid.poster}
-                          className={`block w-full rounded-[15px] bg-black object-contain ${
-                            vid.tall ? 'aspect-[9/16]' : 'aspect-video'
-                          }`}
-                        >
-                          <source src={vid.src} type="video/mp4" />
-                          Trình duyệt của bạn không hỗ trợ video.
-                        </video>
-                        <p className="font-mono-code px-2.5 pt-3 pb-1 text-xs text-[var(--mut)]">
-                          {vid.label}
-                        </p>
-                      </GlassCard>
+                      <VideoTile key={vid.src} video={vid} theme={theme} />
                     ))}
                   </div>
                 )}
